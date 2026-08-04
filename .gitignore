@@ -8,6 +8,7 @@
 *.env
 secrets.json
 credentials.json
+"AI SDR - Production Ready.json"
 
 # --- OS & Editor ---
 .DS_Store

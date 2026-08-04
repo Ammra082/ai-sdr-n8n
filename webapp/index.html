@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SDR Agent | Autonomous Pipeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>AI Sales Agent <span class="badge">Live Demo</span></h1>
+            <p>Define your ICP. The agent will discover leads, conduct deep research, and draft personalized outreach autonomously.</p>
+        </header>
+
+        <main id="app-container">
+            <!-- Input Form -->
+            <form id="sdr-form" class="glass-card active">
+                <div class="form-group">
+                    <label for="industry">Industry</label>
+                    <input type="text" id="industry" name="Industry" placeholder="e.g., SaaS, FinTech, Real Estate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="Location" placeholder="e.g., London, New York, Remote" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="jobTitle">Job Title to Target</label>
+                    <input type="text" id="jobTitle" name="Job title to target" placeholder="e.g., VP of Engineering, Founder" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="numLeads">Number of Leads (Max 10)</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="numLeads" name="Number of leads" min="1" max="10" value="5">
+                        <span id="range-value" class="range-display">5</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="yourService">Your Service or Product</label>
+                    <textarea id="yourService" name="Your service or product" rows="3" placeholder="Explain what you are selling in one sentence..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submit-btn">
+                    <span id="btn-text">Deploy AI Agent</span>
+                    <svg class="loader hidden" id="btn-loader" viewBox="0 0 50 50">
+                        <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Success State -->
+            <div id="success-state" class="glass-card hidden">
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <h2>Pipeline Triggered!</h2>
+                <p>The AI Agent is currently executing the pipeline. It takes about 60-90 seconds to process 5 leads.</p>
+                
+                <div class="action-box">
+                    <p>Watch the AI extract leads, score them, and draft personalized emails in real-time:</p>
+                    <a href="#" id="crm-link" target="_blank" class="btn-secondary">Open Live CRM (Google Sheets)</a>
+                </div>
+                
+                <button id="reset-btn" class="btn-text">Run another search</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
