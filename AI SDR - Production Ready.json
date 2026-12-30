@@ -328,7 +328,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Parse Groq response â€” carry full lead object forward\nconst groqResult = $input.first().json;\nconst lead = $('Build Groq Prompt').first().json;\n\nlet parsed;\ntry {\n  const raw = groqResult.choices[0].message.content;\n  const match = raw.match(/\\{[\\s\\S]*\\}/);\n  parsed = JSON.parse(match[0]);\n} catch(e) {\n  parsed = {\n    score: 5,\n    hooks: [],\n    reasoning: 'LLM parse failed',\n    subject: 'Following up',\n    body: `Hi ${lead.firstName}, I came across your profile and would love to connect. Are you open to a quick chat?`\n  };\n}\n\nreturn [{\n  json: {\n    ...lead,\n    score: parsed.score || 5,\n    hooks: Array.isArray(parsed.hooks) ? parsed.hooks.join(' | ') : (parsed.hooks || ''),\n    reasoning: parsed.reasoning || '',\n    message_subject: parsed.subject || '',\n    message_body: parsed.body || '',\n    groqBody: undefined\n  }\n}];"
+        "jsCode": "// Parse Groq response â€” carry full lead object forward\nconst groqResult = $input.first().json;\nconst lead = $('Build Groq Prompt').first().json;\n\nlet parsed;\ntry {\n  const raw = groqResult.choices[0].message.content;\n  const match = raw.match(/\\{[\\s\\S]*\\}/);\n  parsed = JSON.parse(match[0]);\n} catch (error) {\n  parsed = {};\n}\nif (!parsed || !Number.isFinite(parsed.score) || parsed.score < 0 || parsed.score > 10 ||\n    !parsed.subject?.trim() || !parsed.body?.trim()) {\n  parsed = {score:0, reasoning:'Invalid model response - manual review'};\n}\n\nreturn [{\n  json: {\n    ...lead,\n    score: parsed.score,\n    hooks: Array.isArray(parsed.hooks) ? parsed.hooks.join(' | ') : (parsed.hooks || ''),\n    reasoning: parsed.reasoning || '',\n    message_subject: parsed.subject || '',\n    message_body: parsed.body || '',\n    groqBody: undefined\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -429,7 +429,8 @@
           "id": "GiOtHxqtz1DfjAuz",
           "name": "Gmail account 2"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -455,7 +456,7 @@
             "C1: website": "={{ $json.linkedinUrl }}",
             "B1: company": "={{ $json.domain }}",
             "D1: email": "={{ $json.email }}",
-            "E1: status": "={{ $json.outreachMethod }}",
+            "E1: status": "={{ $json.status || 'LinkedIn draft - manual review' }}",
             "F1: score": "={{ $json.score }}",
             "G1: hooks_found": "={{ $json.hooks }}",
             "H1: processed_at": "={{ new Date().toISOString() }}"
@@ -660,6 +661,19 @@
           "name": "Google Sheets account 7"
         }
       }
+    },
+    {
+      "id": "fc502229-4e09-41d8-9642-2e317d35871e",
+      "name": "Record provider receipt",
+      "position": [
+        -2772,
+        544
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const lead = $('Email or LinkedIn?').item.json;\nconst id = $json.id || $json.messageId;\nconst status = id && !$json.error ? 'Gmail accepted: ' + id : 'Send unconfirmed - manual review';\nreturn [{json:{...lead, status}}];"
+      }
     }
   ],
   "pinData": {},
@@ -710,13 +724,7 @@
     },
     "Process One at a Time": {
       "main": [
-        [
-          {
-            "node": "Build Domain Search",
-            "type": "main",
-            "index": 0
-          }
-        ],
+        [],
         [
           {
             "node": "Build Domain Search",
@@ -901,11 +909,6 @@
             "node": "Send Email",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "Log to Leads Sheet",
-            "type": "main",
-            "index": 0
           }
         ],
         [
@@ -938,6 +941,35 @@
           }
         ]
       ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Record provider receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record provider receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record provider receipt": {
+      "main": [
+        [
+          {
+            "node": "Log to Leads Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -955,5 +987,3 @@
   "id": "a4W74Tr58YJJlt3s",
   "tags": []
 }
-
-
